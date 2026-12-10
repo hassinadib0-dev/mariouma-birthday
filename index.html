@@ -1,0 +1,2111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Love Quest — Escape Room Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Playfair Display, Cormorant Garamond, Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for celebratory explosion -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Tone.js for gentle romantic sound effects (no external audio files) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        /* Custom Theme & Typography */
+        :root {
+            --bg-cream: #FFF8F6;
+            --blush-light: #FCE7EB;
+            --blush-medium: #F4C2CC;
+            --rose-primary: #D94E67;
+            --rose-dark: #B03048;
+            --plum-text: #4A192C;
+            --gold-accent: #D4AF37;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 20% 20%, #FFFDFB 0%, #FCE7EB 48%, #F7D1DA 100%);
+            color: var(--plum-text);
+            min-height: 100vh;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        h1, h2, h3, .font-serif-romantic {
+            font-family: 'Playfair Display', serif;
+        }
+
+        .font-letter {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Opening Night Sky & Fireworks Splash Screen */
+        .night-sky-intro {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            background: radial-gradient(ellipse at top, #1A1136 0%, #0D0920 55%, #060410 100%);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            transition: opacity 0.65s ease, transform 0.65s ease;
+        }
+
+        .night-sky-intro.fade-out {
+            opacity: 0;
+            transform: scale(1.04);
+            pointer-events: none;
+        }
+
+        #fireworks-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 1;
+        }
+
+        @keyframes titleReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(28px) scale(0.88) rotate(-2deg);
+                filter: blur(8px);
+            }
+            65% {
+                opacity: 1;
+                transform: translateY(-4px) scale(1.03) rotate(0.5deg);
+                filter: blur(0);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1) rotate(0deg);
+                filter: blur(0);
+            }
+        }
+
+        @keyframes titleGlowPulse {
+            0%, 100% {
+                text-shadow: 0 0 28px rgba(244, 194, 204, 0.45), 0 0 55px rgba(212, 175, 55, 0.35);
+            }
+            50% {
+                text-shadow: 0 0 38px rgba(255, 209, 102, 0.7), 0 0 70px rgba(217, 78, 103, 0.5);
+            }
+        }
+
+        .animate-birthday-title {
+            animation: titleReveal 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards, titleGlowPulse 3.2s ease-in-out 1.35s infinite;
+        }
+
+        /* Floating Hearts & Twinkling Golden Bokeh Background */
+        .floating-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-particle {
+            position: absolute;
+            bottom: -50px;
+            opacity: 0;
+            animation: floatUp linear infinite;
+        }
+
+        .bokeh-star {
+            position: absolute;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(255, 245, 214, 0.95) 0%, rgba(212, 175, 55, 0.35) 60%, transparent 100%);
+            animation: twinklePulse ease-in-out infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0.8);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.45;
+            }
+            85% {
+                opacity: 0.45;
+            }
+            100% {
+                transform: translateY(-110vh) rotate(360deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes twinklePulse {
+            0%, 100% {
+                transform: scale(0.75);
+                opacity: 0.25;
+            }
+            50% {
+                transform: scale(1.3);
+                opacity: 0.85;
+            }
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px) rotate(-3deg) scale(1); }
+            25% { transform: translateY(-14px) rotate(3deg) scale(1.04); }
+            50% { transform: translateY(-22px) rotate(-2deg) scale(1.07); }
+            75% { transform: translateY(-11px) rotate(3.5deg) scale(1.03); }
+        }
+
+        .animate-float-slow {
+            animation: gentleFloat 2.8s ease-in-out infinite;
+        }
+
+        /* Glassmorphism Card */
+        .romantic-card {
+            background: rgba(255, 255, 255, 0.91);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.96);
+            box-shadow: 0 22px 50px -12px rgba(74, 25, 44, 0.14), 0 0 0 1px rgba(212, 175, 55, 0.28);
+        }
+
+        /* Gold Shimmer Border for Voucher & Vault */
+        .voucher-border {
+            background: linear-gradient(#FFFDFB, #FFF8F6) padding-box,
+                        linear-gradient(135deg, #D4AF37 0%, #F3E5AB 50%, #C59B27 100%) border-box;
+            border: 3px solid transparent;
+        }
+
+        /* Wax-Sealed Envelope & Parchment Letter Animations */
+        .envelope-body {
+            background: linear-gradient(145deg, #FFFDF9 0%, #F9ECE6 100%);
+            border: 2px solid rgba(212, 175, 55, 0.45);
+            box-shadow: 0 20px 45px rgba(74, 25, 44, 0.16), inset 0 0 30px rgba(244, 194, 204, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .envelope-flap-lines {
+            background-image:
+                linear-gradient(31deg, transparent 49.3%, rgba(212, 175, 55, 0.35) 49.8%, rgba(212, 175, 55, 0.35) 50.2%, transparent 50.7%),
+                linear-gradient(149deg, transparent 49.3%, rgba(212, 175, 55, 0.35) 49.8%, rgba(212, 175, 55, 0.35) 50.2%, transparent 50.7%);
+        }
+
+        .wax-seal-btn {
+            background: radial-gradient(circle at 32% 30%, #E0536B 0%, #B0243D 58%, #7D1326 100%);
+            box-shadow:
+                0 8px 20px rgba(125, 19, 38, 0.45),
+                inset 0 2px 5px rgba(255, 215, 225, 0.5),
+                inset 0 -3px 6px rgba(65, 6, 18, 0.6);
+            border: 3px solid rgba(212, 175, 55, 0.65);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+
+        .wax-seal-btn:hover {
+            transform: scale(1.08);
+            box-shadow:
+                0 12px 28px rgba(176, 36, 61, 0.55),
+                0 0 22px rgba(212, 175, 55, 0.55),
+                inset 0 2px 5px rgba(255, 215, 225, 0.6);
+        }
+
+        @keyframes sealBreakOut {
+            0% { transform: scale(1) rotate(0deg); opacity: 1; }
+            45% { transform: scale(1.22) rotate(-8deg); opacity: 0.9; }
+            100% { transform: scale(0.4) rotate(22deg); opacity: 0; }
+        }
+
+        .seal-breaking {
+            animation: sealBreakOut 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes parchmentUnfold {
+            0% {
+                opacity: 0;
+                transform: translateY(28px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-parchment {
+            animation: parchmentUnfold 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .parchment-paper {
+            background: linear-gradient(180deg, #FFFDF9 0%, #FFF7F2 100%);
+            box-shadow: 0 18px 42px -10px rgba(74, 25, 44, 0.14), inset 0 0 40px rgba(252, 231, 235, 0.45);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+        }
+
+        /* Flip Card Perspective for Stage 5 & Stage 7 Playing Cards */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .flip-inner {
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            transform-style: preserve-3d;
+            position: relative;
+        }
+        .flipped .flip-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-front, .flip-back {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flip-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Classic Playing Card Back & Face Styling */
+        .playing-card-back {
+            background-color: #FFFDF9;
+            background-image:
+                radial-gradient(circle at center, rgba(212, 175, 55, 0.16) 0%, transparent 70%),
+                repeating-linear-gradient(45deg, rgba(176, 48, 72, 0.09) 0px, rgba(176, 48, 72, 0.09) 2px, transparent 2px, transparent 8px),
+                repeating-linear-gradient(-45deg, rgba(176, 48, 72, 0.09) 0px, rgba(176, 48, 72, 0.09) 2px, transparent 2px, transparent 8px);
+            border: 1px solid rgba(212, 175, 55, 0.55);
+            box-shadow: 0 8px 18px rgba(74, 25, 44, 0.14);
+        }
+
+        .playing-card-face {
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFFDF9 100%);
+            border: 1px solid rgba(212, 175, 55, 0.5);
+            box-shadow: 0 8px 18px rgba(74, 25, 44, 0.12), inset 0 0 18px rgba(252, 231, 235, 0.35);
+        }
+
+        /* Matched Card Golden Glow */
+        .matched-card .playing-card-face {
+            background: linear-gradient(180deg, #FFFDF5 0%, #FDF2D0 100%);
+            border: 2px solid #D4AF37;
+            box-shadow: 0 0 18px rgba(212, 175, 55, 0.5);
+        }
+
+        /* Chime Pad Glow */
+        .chime-pad {
+            transition: all 0.18s ease;
+        }
+        .chime-pad.lit {
+            transform: scale(1.06);
+            filter: brightness(1.25);
+            box-shadow: 0 0 28px rgba(217, 78, 103, 0.75);
+        }
+
+        /* Micro-animations */
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        .animate-shake {
+            animation: gentleShake 0.45s ease-in-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.94); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .animate-pop-in {
+            animation: popIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes stampSlam {
+            0% { transform: scale(2.5) rotate(-15deg); opacity: 0; }
+            70% { transform: scale(0.95) rotate(-6deg); opacity: 1; }
+            100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+        }
+
+        .animate-stamp {
+            animation: stampSlam 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FCE7EB;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D94E67;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between relative selection:bg-rose-200 selection:text-rose-950">
+
+    <!-- ============================================================
+         FIRST PAGE: NIGHT SKY & FIREWORKS SPLASH SCREEN
+         ============================================================ -->
+    <div id="screen-intro" class="night-sky-intro">
+        <canvas id="fireworks-canvas"></canvas>
+
+        <div class="relative z-10 text-center max-w-xl mx-auto px-4 animate-birthday-title">
+            <p class="text-xs sm:text-sm font-bold uppercase tracking-[0.32em] text-amber-300/90 mb-3">
+                ✨ MARIOUMTI ✨
+            </p>
+            <h1 class="font-serif-romantic text-4xl sm:text-6xl md:text-7xl font-bold text-white leading-tight mb-6">
+                HAPPY BIRTHDAY
+            </h1>
+            <p id="intro-tap-counter" class="text-xs sm:text-sm font-semibold tracking-wider text-rose-200/90 mb-6">
+                enzel win me theb (<span id="intro-taps-done">0</span> / 7)
+            </p>
+            <button
+                id="intro-continue-btn"
+                onclick="enterFromIntro()"
+                aria-label="Enter"
+                class="hidden w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-full bg-gradient-to-r from-[#D94E67] to-[#B03048] hover:from-[#C43E57] hover:to-[#962439] text-white font-bold text-3xl sm:text-4xl shadow-xl shadow-rose-950/60 border border-amber-300/40 transform transition hover:scale-110 active:scale-95 animate-pop-in flex items-center justify-center"
+            >
+                ♥
+            </button>
+        </div>
+    </div>
+
+    <!-- Floating Hearts & Twinkling Golden Bokeh Background Container -->
+    <div id="floating-bg" class="floating-bg" aria-hidden="true"></div>
+
+    <!-- Top Header / Navigation Pills, Ambient Chimes Toggle & Clue Inventory Bar -->
+    <header class="relative z-20 w-full max-w-3xl mx-auto px-4 pt-4 space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+            <!-- Brand / Home Trigger -->
+            <button onclick="goToMenu()" class="flex items-center gap-2 text-xs sm:text-sm font-bold tracking-wider uppercase text-[#8A4A60] hover:text-[#4A192C] transition-colors">
+                <span class="text-rose-500 text-lg">🗝️</span>
+                <span>Birthday Love Quest</span>
+            </button>
+
+            <!-- Quick Nav & Ambient Music Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <button id="nav-menu-btn" onclick="goToMenu()" class="hidden px-2.5 sm:px-3 py-1.5 rounded-full bg-white/80 hover:bg-white text-[#4A192C] shadow-sm transition-all items-center gap-1 text-xs font-semibold border border-rose-100" title="Return to Title Menu">
+                    <span>🏠</span>
+                    <span class="hidden sm:inline">Menu</span>
+                </button>
+                <button id="nav-letter-btn" onclick="openLetterScreen(true)" class="hidden px-2.5 sm:px-3 py-1.5 rounded-full bg-white/80 hover:bg-white text-[#4A192C] shadow-sm transition-all items-center gap-1 text-xs font-semibold border border-rose-100" title="Read Birthday Letter">
+                    <span>💌</span>
+                    <span class="hidden sm:inline">Letter</span>
+                </button>
+                <button id="sound-toggle" onclick="toggleSound()" class="px-3 py-1.5 rounded-full bg-white/85 hover:bg-white text-[#4A192C] shadow-sm transition-all flex items-center gap-1.5 text-xs font-semibold border border-amber-200/80" title="Toggle Happy Birthday music">
+                    <span id="sound-icon">🔇</span>
+                    <span id="sound-label">Happy Birthday: Off</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Sleek Clue Inventory Bar (Visible during gameplay) -->
+        <div id="inventory-bar" class="hidden romantic-card rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#8A4A60]">
+                <span>🔐 Collected Keys:</span>
+            </div>
+            <div id="inventory-slots" class="flex items-center gap-1.5 sm:gap-2">
+                <!-- 7 token slots populated dynamically -->
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="relative z-10 flex-grow flex items-center justify-center px-4 py-5">
+        <div class="w-full max-w-2xl">
+
+            <!-- ============================================================
+                 SCREEN 0: ANIMATED FIRST PAGE / ROMANTIC TITLE MENU
+                 ============================================================ -->
+            <section id="screen-menu" class="romantic-card rounded-3xl p-7 sm:p-11 text-center animate-pop-in relative overflow-hidden">
+                <!-- Subtle Decorative Corner Gold Accents -->
+                <div class="absolute top-3 left-3 w-7 h-7 border-t-2 border-l-2 border-[#D4AF37]/50 rounded-tl-xl pointer-events-none"></div>
+                <div class="absolute top-3 right-3 w-7 h-7 border-t-2 border-r-2 border-[#D4AF37]/50 rounded-tr-xl pointer-events-none"></div>
+                <div class="absolute bottom-3 left-3 w-7 h-7 border-b-2 border-l-2 border-[#D4AF37]/50 rounded-bl-xl pointer-events-none"></div>
+                <div class="absolute bottom-3 right-3 w-7 h-7 border-b-2 border-r-2 border-[#D4AF37]/50 rounded-br-xl pointer-events-none"></div>
+
+                <!-- Floating Wax-Sealed Envelope / Music Box Centerpiece -->
+                <div class="animate-float-slow inline-block mb-5">
+                    <div onclick="openLetterScreen(false)" class="cursor-pointer group relative w-28 h-20 mx-auto rounded-2xl envelope-body envelope-flap-lines flex items-center justify-center transition-transform duration-300 group-hover:scale-105" title="Click to open your Birthday Letter">
+                        <div class="w-10 h-10 rounded-full wax-seal-btn flex items-center justify-center text-amber-100 text-base shadow-md">
+                            ♥
+                        </div>
+                        <span class="absolute -top-2 -right-2 text-base animate-pulse">✨</span>
+                    </div>
+                </div>
+
+                <p class="text-xs font-bold uppercase tracking-[0.24em] text-[#C59B27] mb-2">
+                    ( jek jweb rouhi )
+                </p>
+
+                <h1 id="display-menu-title" class="font-serif-romantic text-3xl sm:text-5xl font-bold text-[#4A192C] leading-tight mb-3">
+                    Happy Birthday, <span id="display-recipient-name" class="text-[#D94E67] italic">MARIOUMTI</span>!
+                </h1>
+
+                <p id="display-menu-subtitle" class="text-sm sm:text-base text-[#6E354B] leading-relaxed mb-7 max-w-lg mx-auto">
+                    9bl me thel el sandou9 li fih l cadeau mte3k , ktbtlk letter tnjm ta9raha mel jweb li lfou9 — w lezmk tetaada b 7 staget , kol stage bech yaatik mefte7 tsst79ou men baad , nhbk brcha
+                </p>
+
+                <!-- Primary Dual Action Buttons -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 mb-7">
+                    <button onclick="startGame()" class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-[#D94E67] to-[#B03048] hover:from-[#C43E57] hover:to-[#962439] text-white font-bold text-base shadow-lg shadow-rose-300/60 transform transition hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
+                        <span> START </span>
+                    </button>
+                </div>
+
+                <!-- Mini Stage Preview Badges -->
+                <div class="pt-5 border-t border-rose-100/90">
+                    <p class="text-[11px] font-semibold uppercase tracking-widest text-[#8A4A60]/80 mb-2.5">el staget eli yesstanew fik :</p>
+                    <div class="flex flex-wrap justify-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-medium text-[#8A4A60]">
+                        <span class="px-2.5 py-1 rounded-full bg-rose-50/90 border border-rose-100">🔤 Cipher Wheel</span>
+                        <span class="px-2.5 py-1 rounded-full bg-rose-50/90 border border-rose-100">🔢 4-Digit Safe</span>
+                        <span class="px-2.5 py-1 rounded-full bg-rose-50/90 border border-rose-100">🔦 UV Starlight</span>
+                        <span class="px-2.5 py-1 rounded-full bg-rose-50/90 border border-rose-100">🎵 Chime Melody</span>
+                        <span class="px-2.5 py-1 rounded-full bg-rose-50/90 border border-rose-100">🃏 Velvet Logic</span>
+                        <span class="px-2.5 py-1 rounded-full bg-rose-50/90 border border-rose-100">✨ Heart Stars</span>
+                        <span class="px-2.5 py-1 rounded-full bg-rose-50/90 border border-rose-100">🎴 Memory Pairs</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================
+                 SCREEN 1: INTERACTIVE WAX-SEALED HAPPY BIRTHDAY LOVE LETTER
+                 ============================================================ -->
+            <section id="screen-letter" class="hidden animate-pop-in">
+                <!-- Step 1A: Closed Wax-Sealed Envelope -->
+                <div id="envelope-stage" class="romantic-card rounded-3xl p-7 sm:p-10 text-center">
+                    <p class="text-xs font-bold uppercase tracking-[0.22em] text-[#C59B27] mb-2">
+                        Personal Delivery • Sealed With Love
+                    </p>
+                    <h2 class="font-serif-romantic text-2xl sm:text-3xl font-bold text-[#4A192C] mb-6">
+                        For <span id="envelope-recipient-label" class="text-[#D94E67] italic">My Love</span>
+                    </h2>
+
+                    <!-- Tactile Envelope Graphic -->
+                    <div class="envelope-body envelope-flap-lines rounded-2xl max-w-md mx-auto h-56 sm:h-64 flex flex-col items-center justify-center p-6 mb-6">
+                        <span class="font-letter italic text-lg sm:text-xl text-[#8A4A60] mb-4">
+                            “Open on your birthday...”
+                        </span>
+
+                        <!-- Interactive Wax Seal Button -->
+                        <button id="wax-seal-trigger" onclick="unsealBirthdayLetter()" class="wax-seal-btn w-20 h-20 sm:w-24 sm:h-24 rounded-full flex flex-col items-center justify-center text-amber-100 cursor-pointer focus:outline-none" aria-label="Tap the Wax Seal to Open">
+                            <span class="text-2xl sm:text-3xl leading-none">♥</span>
+                            <span class="text-[9px] font-bold uppercase tracking-widest mt-1 text-amber-200">Unseal</span>
+                        </button>
+                    </div>
+
+                    <p class="text-xs sm:text-sm font-semibold text-[#8A4A60] animate-pulse">
+                        👆 TAP TO OPEN
+                    </p>
+                </div>
+
+                <!-- Step 1B: Unfolded Parchment Love Letter -->
+                <div id="parchment-stage" class="hidden parchment-paper rounded-3xl p-6 sm:p-10 relative animate-parchment">
+                    <!-- Gold Inner Frame -->
+                    <div class="border border-[#D4AF37]/40 rounded-2xl p-5 sm:p-8 relative">
+                        <div class="flex justify-between items-center text-xs text-[#B5891E] font-semibold uppercase tracking-widest mb-4">
+                            <span>★ Birthday Letter ★</span>
+                            <span id="letter-date-label">Your Special Day</span>
+                        </div>
+
+                        <h2 id="display-letter-heading" class="font-letter italic text-2xl sm:text-4xl font-bold text-[#4A192C] mb-5">
+                            My Dearest Love,
+                        </h2>
+
+                        <!-- Letter Body with Gentle Paragraph Fade-In -->
+                        <div id="display-letter-body" class="font-letter text-lg sm:text-[21px] text-[#4A192C]/95 leading-relaxed space-y-4 mb-7 whitespace-pre-line">
+                            <!-- Populated dynamically -->
+                        </div>
+
+                        <!-- Signature -->
+                        <div class="text-right mb-7 pt-3 border-t border-rose-200/60">
+                            <p id="display-letter-signature" class="font-serif-romantic text-xl sm:text-2xl font-bold text-[#D94E67] mt-0.5">
+                                The One Who Loves You Most ♥
+                            </p>
+                        </div>
+
+                        <!-- Action Buttons Inside Letter -->
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+                            <button onclick="goToMenu()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-[#8A4A60] font-semibold text-xs sm:text-sm transition">
+                                ← Back to Menu
+                            </button>
+
+                            <button onclick="startGame()" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-[#D94E67] to-[#B03048] hover:from-[#C43E57] hover:to-[#962439] text-white font-bold text-sm sm:text-base shadow-lg shadow-rose-300/60 transform transition hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                                <span>START</span>
+                                <span>→</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================
+                 SCREEN 2: 8-STAGE ESCAPE-ROOM PUZZLE ENGINE
+                 ============================================================ -->
+            <section id="screen-game" class="hidden romantic-card rounded-3xl p-5 sm:p-8 animate-pop-in">
+                <!-- Stage Progress Header -->
+                <div class="mb-5">
+                    <div class="flex justify-between items-center text-xs font-semibold text-[#8A4A60] mb-2">
+                        <span id="stage-counter" class="uppercase tracking-wider font-bold text-[#B03048]">Stage 1 of 7</span>
+                        <span id="progress-percent">0% Complete</span>
+                    </div>
+                    <!-- 8-Step Progress Dots -->
+                    <div id="stage-dots" class="grid grid-cols-8 gap-1.5">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Stage Title & Story Prompt -->
+                <div class="text-center mb-5">
+                    <span id="stage-badge" class="inline-block px-3 py-1 rounded-full bg-rose-100/80 text-[#B03048] text-xs font-bold tracking-wider uppercase mb-2">
+                        Stage 1 • Cipher
+                    </span>
+                    <h2 id="stage-title" class="font-serif-romantic text-2xl sm:text-3xl font-bold text-[#4A192C] mb-2">
+                        The Whispering Cipher
+                    </h2>
+                    <p id="stage-prompt" class="text-sm sm:text-base text-[#6E354B] leading-relaxed max-w-xl mx-auto">
+                        <!-- Dynamic stage story & instructions -->
+                    </p>
+                </div>
+
+                <!-- DYNAMIC STAGE INTERACTIVE WORKSPACE -->
+                <div id="stage-workspace" class="mb-5">
+                    <!-- Rendered dynamically for each of the 8 stage mechanics -->
+                </div>
+
+                <!-- Feedback Toast / Inline Banner -->
+                <div id="feedback-message" class="hidden mb-4 p-3.5 rounded-xl text-center text-sm font-medium transition-all"></div>
+
+                <!-- Bottom Status Bar -->
+                <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-rose-100/80">
+                    <span class="text-[11px] text-[#8A4A60]/75 italic"><span id="next-key-num">1</span></span>
+                </div>
+            </section>
+
+            <!-- ============================================================
+                 SCREEN 3: GRAND FINALE / WIN SCREEN
+                 ============================================================ -->
+            <section id="screen-win" class="hidden romantic-card rounded-3xl p-6 sm:p-10 text-center animate-pop-in">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-amber-100 text-amber-600 mb-4 shadow-inner">
+                    <span class="text-3xl">👑</span>
+                </div>
+
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#D94E67] mb-1">kmlt el staget lkol!</p>
+                <!-- Golden Birthday Gift Voucher Card -->
+                <div class="voucher-border rounded-2xl p-6 sm:p-8 mb-7 relative overflow-hidden shadow-lg text-center">
+                    <h3 id="display-prize-title" class="font-serif-romantic text-2xl sm:text-3xl font-bold text-[#4A192C] mb-3">
+                        One All-Inclusive Date Night & Special Gift Box
+                    </h3>
+                    <p id="display-prize-desc" class="text-sm sm:text-base text-[#6E354B] mb-5 leading-relaxed">
+                        Redeemable anytime for dinner at your favorite restaurant, stargazing, and a wrapped surprise waiting for you tonight!
+                    </p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                    <button
+                        onclick="goToMenu()"
+                        class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-rose-50 hover:bg-rose-100 text-[#8A4A60] font-semibold text-sm transition-all"
+                    >
+                        Back to Menu 🏠
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 w-full max-w-3xl mx-auto px-4 py-4 flex items-center justify-center text-xs text-[#8A4A60]/80">
+        <span>Made with love for your birthday 💕</span>
+    </footer>
+
+    <script>
+        /**
+         * DEFAULT 8-STAGE ESCAPE ROOM + BIRTHDAY LETTER CONFIGURATION
+         */
+        const DEFAULT_CONFIG = {
+            recipientName: "MARIOUMTI",
+            menuSubtitle: "el site hedha cadeau sghayer lik , lezmk tetaada b 7 staget , kol stage bech yaatik mefte7 tsst79ou men baad , 9BL me tebda ktbtlk letter tnjm ta9raha mel jweb li lfou9 , nhbk brcha <333",
+            letterHeading: "MARIOUMTI,",
+            letterBody: "Nchllh kol 3am wnti b alf khir , nchllh fi kol la7dha wnti bkhir ya ahla haja fi hyeti , menich 3aref bdhbt chnwa nktblk wla chnwa n9lk , netmanelk lkhir lkol w lfar7a lkol khatrek l enssen li 3tani baaarcha far7a w sna3li a7ssen memories 3echthom , woujoudk me taarfch w me aandkch fekra 9dch yaanini w yfarahni ,\n\nKol dha7ka , kol machya , kol 9a3da w hata kol sakta 3echt'ha maak dhawetli hyeti w khaletni nheb nkoun ahssen version menni .\n\nMe n3rfch chken yssir ken fi nhar hedha 9bl 21 snee me touledtch enti , menhbch nkhamem FIH lmawdhou3, kifh najm n3ich menghir tabssimtk , ghazrtek w hobek Laya .\n\nNjm n9oul enou date lyoum ahssen date nhebou , nhbk , nhbk , nhbk \n\n<333333333.",
+            letterSignature: "7SIN ♥",
+            prizeTitle: "SA7IIIIIT <3",
+            prizeDesc: "domti rafi3et el rou2ouss rouhi , stargazing, me taarfch 9dch messtani bch net9ablou lyoum , twhctk brcha , wnhbk brcha !",
+            vaultTokens: ["M", "O", "R", "V", "E", "<", "3"],
+            stage1: {
+                badge: "• Stage 1 •",
+                title: "Caesar Cipher",
+                prompt: "kelmtin tketbou bchiffre , bch taarfhom khoudh kol 7arf w baddlou bel 7arf li yji 9ablou b 3 (D → A, E → B).",
+                answer: "KIMA LYOUM",
+                shift: 3
+            },
+            stage2: {
+                badge: "• Stage 2 •",
+                title: "Combination Safe",
+                prompt: "tala3 l code : 1️⃣ 9adech aandi men mariem ? • 2️⃣ 9adech aana men aam maa baadhna ? • 3️⃣ ((8 + 4)÷3)×2-7 • 4️⃣ 3omrek taw adhrbou fi 10 w nahi menou 10 w a9ssmou 3Le 100 .",
+                code: "1112"
+            },
+            stage3: {
+                badge: "• Stage 3 • ",
+                title: "Ultraviolet Reveal",
+                prompt: "fma kelma metkhbiya fi dhlem , tnjm tchoufha ?!",
+                secret: "TWELDET"
+            },
+            stage4: {
+                badge: "• Stage 4 • ",
+                title: "Music Box Memory",
+                prompt: " assma3 w aawed bel tartib ",
+                sequence: [0, 2, 1, 3, 2],
+                rhythms: [
+                    [0, 1, 2, 3],
+                    [2, 3, 0, 1, 2],
+                    [0, 3, 1, 2, 3, 0, 1]
+                ]
+            },
+            stage5: {
+                badge: "• Stage 5 •",
+                title: "The Three Cards",
+                prompt: "enzel 3al war9a bch te9lebha , kol war9a taatik indice , l ijeba kelma wahda ",
+                answers: ["MARIEM", "Mariem", "mariem", "mariam", "Mariam", "MARIAM"],
+                cards: [
+                    "  enti .",
+                    " haja khdhit'ha kima lyoum 21 snee lteli .",
+                    " tebda bel 'M' w toufa bel 'M' ."
+                ]
+            },
+            stage6: {
+                badge: "• Stage 6 • ",
+                title: "Celestial Pattern",
+                prompt: "fma rassma fi smee , orbet el njoum bbaadhhom bech tvhoufha "
+            },
+            stage7: {
+                badge: "• Stage 7 • ",
+                title: "Memory Match",
+                prompt: "netssawer taaref chnwa lezmk taaml bch taadi el stage hedha "
+            },
+            stage8: {
+                badge: "•  •",
+                title: "MDP",
+                prompt: "kol stage 3aditou 3tak mefte7 fi chakl 7arf , kif tlemhom maa baadhhom yaatawk el MDP hedha , tenssehch...."
+            }
+        };
+
+        // Active State
+        let gameConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        let currentStageIndex = 0; // 0 to 7 (8 stages total)
+        let unlockedTokens = [];
+        let soundEnabled = false;
+        let synth = null;
+        let ambientLoopTimer = null;
+        let letterAlreadyUnsealed = false;
+        let fireworksAnimId = null;
+        let introTapCount = 0;
+        const REQUIRED_INTRO_TAPS = 7;
+
+        // Stage-specific interactive state
+        let s1PreviewShift = 0;
+        let s2Digits = [0, 0, 0, 0];
+        let s4PlayerInput = [];
+        let s4IsPlaying = false;
+        let s4RhythmIndex = 0;
+        let s4SequenceTimers = [];
+        let s6SelectedStars = [];
+        let s7Cards = [];
+        let s7FlippedIndices = [];
+        let s7MatchedPairs = 0;
+        let s7Moves = 0;
+        let s7LockBoard = false;
+
+        const CHIME_NOTES = ["C5", "E5", "G5", "B5"];
+
+        /**
+         * INITIALIZATION
+         */
+        window.onload = function () {
+            loadSavedConfig();
+            createFloatingBackground();
+            applyConfigToUI();
+            initNightSkyFireworks();
+        };
+
+        async function playIntroHappyBirthdayMusic() {
+            try {
+                if (Tone.context.state !== 'running') {
+                    await Tone.start();
+                }
+                ensureSynth();
+                if (!soundEnabled) {
+                    soundEnabled = true;
+                    const icon = document.getElementById('sound-icon');
+                    const label = document.getElementById('sound-label');
+                    if (icon) icon.textContent = '🔊';
+                    if (label) label.textContent = 'Happy Birthday: On';
+                }
+                if (!ambientLoopTimer) {
+                    startHappyBirthdayMusic();
+                }
+            } catch (e) {}
+        }
+
+        function initNightSkyFireworks() {
+            const canvas = document.getElementById('fireworks-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            introTapCount = 0;
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            const bgStars = Array.from({ length: 85 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: 0.7 + Math.random() * 1.8,
+                phase: Math.random() * Math.PI * 2,
+                speed: 0.02 + Math.random() * 0.03
+            }));
+
+            const sparks = [];
+            const palette = ['#FFD166', '#FF8FA3', '#F3E5AB', '#A8DADC', '#FFC6FF', '#FFF3B0'];
+
+            function spawnBurst(x, y) {
+                const count = 34 + Math.floor(Math.random() * 18);
+                const color = palette[Math.floor(Math.random() * palette.length)];
+                for (let i = 0; i < count; i++) {
+                    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.2;
+                    const speed = 1.6 + Math.random() * 3.8;
+                    sparks.push({
+                        x: x || Math.random() * canvas.width * 0.8 + canvas.width * 0.1,
+                        y: y || Math.random() * canvas.height * 0.45 + canvas.height * 0.1,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed,
+                        alpha: 1,
+                        decay: 0.012 + Math.random() * 0.012,
+                        color,
+                        size: 1.8 + Math.random() * 2
+                    });
+                }
+            }
+
+            spawnBurst(canvas.width * 0.28, canvas.height * 0.28);
+            setTimeout(() => spawnBurst(canvas.width * 0.72, canvas.height * 0.25), 350);
+
+            const burstTimer = setInterval(() => {
+                if (document.getElementById('screen-intro').classList.contains('hidden')) {
+                    clearInterval(burstTimer);
+                    return;
+                }
+                spawnBurst();
+            }, 950);
+
+            function handleIntroTap(clientX, clientY) {
+                playIntroHappyBirthdayMusic();
+                spawnBurst(clientX, clientY);
+                if (introTapCount < REQUIRED_INTRO_TAPS) {
+                    introTapCount++;
+                    const counterEl = document.getElementById('intro-taps-done');
+                    if (counterEl) counterEl.textContent = introTapCount;
+
+                    if (introTapCount >= REQUIRED_INTRO_TAPS) {
+                        const tapMsg = document.getElementById('intro-tap-counter');
+                        const contBtn = document.getElementById('intro-continue-btn');
+                        if (tapMsg) tapMsg.textContent = " enzel 3al 9alb ";
+                        if (contBtn) contBtn.classList.remove('hidden');
+                    }
+                }
+            }
+
+            canvas.addEventListener('pointerdown', e => {
+                handleIntroTap(e.clientX, e.clientY);
+            });
+
+            const introOverlay = document.getElementById('screen-intro');
+            introOverlay.addEventListener('pointerdown', e => {
+                if (e.target.closest('button')) return;
+                if (e.target !== canvas) {
+                    handleIntroTap(e.clientX, e.clientY);
+                }
+            });
+
+            function loop() {
+                const introEl = document.getElementById('screen-intro');
+                if (!introEl || introEl.classList.contains('hidden')) return;
+
+                ctx.fillStyle = 'rgba(10, 6, 24, 0.22)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                bgStars.forEach(st => {
+                    st.phase += st.speed;
+                    const alpha = 0.35 + Math.sin(st.phase) * 0.35;
+                    ctx.fillStyle = `rgba(255, 248, 220, ${alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                for (let i = sparks.length - 1; i >= 0; i--) {
+                    const p = sparks[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.045;
+                    p.vx *= 0.985;
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0) {
+                        sparks.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.alpha);
+                    ctx.fillStyle = p.color;
+                    ctx.shadowColor = p.color;
+                    ctx.shadowBlur = 10;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                fireworksAnimId = requestAnimationFrame(loop);
+            }
+
+            fireworksAnimId = requestAnimationFrame(loop);
+        }
+
+        function enterFromIntro() {
+            const introEl = document.getElementById('screen-intro');
+            if (!introEl) return;
+            introEl.classList.add('fade-out');
+            setTimeout(() => {
+                introEl.classList.add('hidden');
+                if (fireworksAnimId) {
+                    cancelAnimationFrame(fireworksAnimId);
+                    fireworksAnimId = null;
+                }
+            }, 650);
+        }
+
+        function loadSavedConfig() {
+            try {
+                const saved = localStorage.getItem('birthday_escape_quest_v4');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && parsed.stage1 && parsed.vaultTokens) {
+                        gameConfig = Object.assign({}, DEFAULT_CONFIG, parsed);
+                        if (!gameConfig.stage4 || !Array.isArray(gameConfig.stage4.rhythms) || gameConfig.stage4.rhythms.length !== 3) {
+                            gameConfig.stage4 = Object.assign({}, DEFAULT_CONFIG.stage4, gameConfig.stage4 || {}, {
+                                rhythms: DEFAULT_CONFIG.stage4.rhythms.map(r => r.slice())
+                            });
+                        }
+                        if (!Array.isArray(gameConfig.vaultTokens) || gameConfig.vaultTokens.length !== 7) {
+                            gameConfig.vaultTokens = DEFAULT_CONFIG.vaultTokens.slice();
+                        }
+                    }
+                }
+            } catch (e) {
+                console.warn("Could not load saved config:", e);
+            }
+        }
+
+        function createFloatingBackground() {
+            const container = document.getElementById('floating-bg');
+            const symbols = ['❤️', '✨', '💕', '🌸', '💖', '🗝️'];
+
+            // Floating Hearts & Sparkles
+            for (let i = 0; i < 18; i++) {
+                const span = document.createElement('span');
+                span.className = 'floating-particle';
+                span.textContent = symbols[i % symbols.length];
+                span.style.left = `${Math.random() * 100}%`;
+                span.style.fontSize = `${14 + Math.random() * 15}px`;
+                span.style.animationDuration = `${11 + Math.random() * 12}s`;
+                span.style.animationDelay = `${Math.random() * 10}s`;
+                container.appendChild(span);
+            }
+
+            // Twinkling Golden Bokeh Stars
+            for (let j = 0; j < 20; j++) {
+                const star = document.createElement('div');
+                star.className = 'bokeh-star';
+                const size = 6 + Math.random() * 14;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.animationDuration = `${3 + Math.random() * 4}s`;
+                star.style.animationDelay = `${Math.random() * 4}s`;
+                container.appendChild(star);
+            }
+        }
+
+        /**
+         * WEB AUDIO / TONE.JS HAPPY BIRTHDAY MELODY & CHIMES
+         */
+        async function toggleSound() {
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+
+            if (!soundEnabled) {
+                try {
+                    await Tone.start();
+                    ensureSynth();
+                    soundEnabled = true;
+                    icon.textContent = '🔊';
+                    label.textContent = 'Happy Birthday: On';
+                    playChime('correct');
+                    startHappyBirthdayMusic();
+                } catch (err) {
+                    console.warn("Audio context blocked:", err);
+                }
+            } else {
+                soundEnabled = false;
+                icon.textContent = '🔇';
+                label.textContent = 'Happy Birthday: Off';
+                stopHappyBirthdayMusic();
+            }
+        }
+
+        function ensureSynth() {
+            if (!synth) {
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.05, decay: 0.4, sustain: 0.25, release: 1.4 }
+                }).toDestination();
+                synth.volume.value = -11;
+            }
+        }
+
+        function startHappyBirthdayMusic() {
+            stopHappyBirthdayMusic();
+            const happyBirthdayMelody = [
+                { note: "G4", dur: "8n", delay: 320 },
+                { note: "G4", dur: "8n", delay: 320 },
+                { note: "A4", dur: "4n", delay: 520 },
+                { note: "G4", dur: "4n", delay: 520 },
+                { note: "C5", dur: "4n", delay: 520 },
+                { note: "B4", dur: "2n", delay: 820 },
+
+                { note: "G4", dur: "8n", delay: 320 },
+                { note: "G4", dur: "8n", delay: 320 },
+                { note: "A4", dur: "4n", delay: 520 },
+                { note: "G4", dur: "4n", delay: 520 },
+                { note: "D5", dur: "4n", delay: 520 },
+                { note: "C5", dur: "2n", delay: 820 },
+
+                { note: "G4", dur: "8n", delay: 320 },
+                { note: "G4", dur: "8n", delay: 320 },
+                { note: "G5", dur: "4n", delay: 520 },
+                { note: "E5", dur: "4n", delay: 520 },
+                { note: "C5", dur: "4n", delay: 520 },
+                { note: "B4", dur: "4n", delay: 520 },
+                { note: "A4", dur: "2n", delay: 820 },
+
+                { note: "F5", dur: "8n", delay: 320 },
+                { note: "F5", dur: "8n", delay: 320 },
+                { note: "E5", dur: "4n", delay: 520 },
+                { note: "C5", dur: "4n", delay: 520 },
+                { note: "D5", dur: "4n", delay: 520 },
+                { note: "C5", dur: "2n", delay: 1400 }
+            ];
+
+            let step = 0;
+            function playNextNote() {
+                if (!soundEnabled) return;
+                const item = happyBirthdayMelody[step % happyBirthdayMelody.length];
+                if (!s4IsPlaying) {
+                    try {
+                        ensureSynth();
+                        synth.triggerAttackRelease(item.note, item.dur);
+                    } catch (e) {}
+                }
+                step++;
+                ambientLoopTimer = setTimeout(playNextNote, item.delay);
+            }
+
+            playNextNote();
+        }
+
+        function stopHappyBirthdayMusic() {
+            if (ambientLoopTimer) {
+                clearTimeout(ambientLoopTimer);
+                clearInterval(ambientLoopTimer);
+                ambientLoopTimer = null;
+            }
+        }
+
+        async function playNote(note) {
+            try {
+                if (Tone.context.state !== 'running') {
+                    await Tone.start();
+                }
+                ensureSynth();
+                synth.triggerAttackRelease(note, "8n");
+            } catch (e) {}
+        }
+
+        function playChime(type) {
+            if (!soundEnabled || !synth) return;
+            try {
+                const now = Tone.now();
+                if (type === 'correct') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "8n", now);
+                    synth.triggerAttackRelease(["B5"], "4n", now + 0.14);
+                } else if (type === 'unseal') {
+                    synth.triggerAttackRelease(["E5", "G#5", "B5"], "8n", now);
+                    synth.triggerAttackRelease(["E6"], "2n", now + 0.18);
+                } else if (type === 'wrong') {
+                    synth.triggerAttackRelease(["E4", "D4"], "8n", now);
+                } else if (type === 'win') {
+                    synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "4n", now);
+                    synth.triggerAttackRelease(["D5", "F#5", "A5", "D6"], "2n", now + 0.3);
+                }
+            } catch (e) {}
+        }
+
+        function applyConfigToUI() {
+            document.getElementById('display-recipient-name').textContent = gameConfig.recipientName;
+            document.getElementById('envelope-recipient-label').textContent = gameConfig.recipientName;
+            document.getElementById('display-menu-subtitle').textContent = gameConfig.menuSubtitle;
+            document.getElementById('display-letter-heading').textContent = gameConfig.letterHeading;
+            document.getElementById('display-letter-body').textContent = gameConfig.letterBody;
+            document.getElementById('display-letter-signature').textContent = gameConfig.letterSignature;
+            document.getElementById('display-prize-title').textContent = gameConfig.prizeTitle;
+            document.getElementById('display-prize-desc').textContent = gameConfig.prizeDesc;
+        }
+
+        /**
+         * NAVIGATION: MENU, LOVE LETTER & GAME SCREENS
+         */
+        function hideAllScreens() {
+            document.getElementById('screen-menu').classList.add('hidden');
+            document.getElementById('screen-letter').classList.add('hidden');
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-win').classList.add('hidden');
+        }
+
+        function updateHeaderNavPills(activeView) {
+            const menuBtn = document.getElementById('nav-menu-btn');
+            const letterBtn = document.getElementById('nav-letter-btn');
+            const invBar = document.getElementById('inventory-bar');
+
+            if (activeView === 'menu') {
+                menuBtn.classList.add('hidden');
+                menuBtn.classList.remove('flex');
+                letterBtn.classList.add('hidden');
+                letterBtn.classList.remove('flex');
+                invBar.classList.add('hidden');
+            } else if (activeView === 'letter') {
+                menuBtn.classList.remove('hidden');
+                menuBtn.classList.add('flex');
+                letterBtn.classList.add('hidden');
+                letterBtn.classList.remove('flex');
+                invBar.classList.add('hidden');
+            } else if (activeView === 'game') {
+                menuBtn.classList.remove('hidden');
+                menuBtn.classList.add('flex');
+                letterBtn.classList.remove('hidden');
+                letterBtn.classList.add('flex');
+                invBar.classList.remove('hidden');
+            } else if (activeView === 'win') {
+                menuBtn.classList.remove('hidden');
+                menuBtn.classList.add('flex');
+                letterBtn.classList.remove('hidden');
+                letterBtn.classList.add('flex');
+                invBar.classList.add('hidden');
+            }
+        }
+
+        function goToMenu() {
+            clearStage4Timers();
+            hideAllScreens();
+            document.getElementById('screen-menu').classList.remove('hidden');
+            updateHeaderNavPills('menu');
+        }
+
+        function openLetterScreen(skipEnvelopeIfOpened = false) {
+            clearStage4Timers();
+            hideAllScreens();
+            document.getElementById('screen-letter').classList.remove('hidden');
+            updateHeaderNavPills('letter');
+
+            const envStage = document.getElementById('envelope-stage');
+            const parchStage = document.getElementById('parchment-stage');
+            const sealBtn = document.getElementById('wax-seal-trigger');
+
+            if (skipEnvelopeIfOpened && letterAlreadyUnsealed) {
+                envStage.classList.add('hidden');
+                parchStage.classList.remove('hidden');
+            } else {
+                sealBtn.classList.remove('seal-breaking');
+                envStage.classList.remove('hidden');
+                parchStage.classList.add('hidden');
+            }
+        }
+
+        function unsealBirthdayLetter() {
+            const sealBtn = document.getElementById('wax-seal-trigger');
+            sealBtn.classList.add('seal-breaking');
+            playChime('unseal');
+            letterAlreadyUnsealed = true;
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 30,
+                    spread: 50,
+                    origin: { y: 0.55 },
+                    colors: ['#D94E67', '#D4AF37', '#F4C2CC']
+                });
+            }
+
+            setTimeout(() => {
+                document.getElementById('envelope-stage').classList.add('hidden');
+                document.getElementById('parchment-stage').classList.remove('hidden');
+            }, 480);
+        }
+
+        /**
+         * START & INVENTORY MANAGEMENT
+         */
+        function startGame() {
+            clearStage4Timers();
+            currentStageIndex = 0;
+            unlockedTokens = [];
+            hideAllScreens();
+            document.getElementById('screen-game').classList.remove('hidden');
+            updateHeaderNavPills('game');
+            renderInventoryBar();
+            renderCurrentStage();
+        }
+
+        function renderInventoryBar() {
+            const slotsEl = document.getElementById('inventory-slots');
+            slotsEl.innerHTML = '';
+            const totalKeys = gameConfig.vaultTokens.length;
+
+            for (let i = 0; i < totalKeys; i++) {
+                const isUnlocked = i < unlockedTokens.length;
+                const slot = document.createElement('div');
+                slot.className = isUnlocked
+                    ? 'w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-[#D4AF37] to-[#B5891E] text-white font-mono-code font-bold text-xs sm:text-sm flex items-center justify-center shadow-sm animate-pop-in'
+                    : 'w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-rose-50 border border-dashed border-rose-200 text-rose-300 font-mono-code text-xs flex items-center justify-center';
+                slot.textContent = isUnlocked ? unlockedTokens[i] : '?';
+                slot.title = isUnlocked ? `Key #${i + 1}: ${unlockedTokens[i]}` : `Locked Key #${i + 1}`;
+                slotsEl.appendChild(slot);
+            }
+        }
+
+        function completeCurrentStage(successText) {
+            playChime('correct');
+            showFeedback(successText || "SA7IT ROUHI! 💖", "bravo");
+
+            // Award Vault Key for stages 1-7
+            if (currentStageIndex < gameConfig.vaultTokens.length) {
+                unlockedTokens[currentStageIndex] = gameConfig.vaultTokens[currentStageIndex];
+                renderInventoryBar();
+            }
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 40,
+                    spread: 60,
+                    origin: { y: 0.7 },
+                    colors: ['#D94E67', '#F4C2CC', '#D4AF37']
+                });
+            }
+
+            setTimeout(() => {
+                currentStageIndex++;
+                if (currentStageIndex < 8) {
+                    renderCurrentStage();
+                } else {
+                    triggerGrandFinale();
+                }
+            }, 1150);
+        }
+
+        /**
+         * RENDER EACH OF THE 8 STAGES
+         */
+        function renderCurrentStage() {
+            clearStage4Timers();
+            const totalStages = 8;
+            const stageNum = currentStageIndex + 1;
+
+            document.getElementById('stage-counter').textContent = `Stage ${stageNum} of ${totalStages}`;
+            document.getElementById('progress-percent').textContent = `${Math.round((currentStageIndex / totalStages) * 100)}% Complete`;
+            document.getElementById('next-key-num').textContent = stageNum <= 7 ? stageNum : 'MASTER';
+
+            // Progress Bar Segments
+            const dotsEl = document.getElementById('stage-dots');
+            dotsEl.innerHTML = '';
+            for (let i = 0; i < totalStages; i++) {
+                const bar = document.createElement('div');
+                bar.className = 'h-2 rounded-full transition-all duration-300 ' +
+                    (i < currentStageIndex ? 'bg-[#D4AF37]' :
+                     i === currentStageIndex ? 'bg-[#D94E67]' : 'bg-rose-100');
+                dotsEl.appendChild(bar);
+            }
+
+            // Reset Feedback
+            document.getElementById('feedback-message').classList.add('hidden');
+
+            const stageKey = `stage${stageNum}`;
+            const data = gameConfig[stageKey];
+            document.getElementById('stage-badge').textContent = data.badge;
+            document.getElementById('stage-title').textContent = data.title;
+            document.getElementById('stage-prompt').textContent = data.prompt;
+
+            const workspace = document.getElementById('stage-workspace');
+            workspace.innerHTML = '';
+
+            if (stageNum === 1) renderStage1Cipher(workspace, data);
+            else if (stageNum === 2) renderStage2Safe(workspace, data);
+            else if (stageNum === 3) renderStage3UV(workspace, data);
+            else if (stageNum === 4) renderStage4Melody(workspace, data);
+            else if (stageNum === 5) renderStage5Logic(workspace, data);
+            else if (stageNum === 6) renderStage6Stars(workspace, data);
+            else if (stageNum === 7) renderStage7Matching(workspace, data);
+            else if (stageNum === 8) renderStage8Vault(workspace, data);
+        }
+
+        /* ------------------------------------------------------------------
+           STAGE 1: CAESAR CIPHER & INTERACTIVE SHIFT DIAL
+        ------------------------------------------------------------------ */
+        function caesarShiftText(str, shift) {
+            return str.toUpperCase().replace(/[A-Z]/g, ch => {
+                const code = ch.charCodeAt(0) - 65;
+                const shifted = (code + shift + 260) % 26;
+                return String.fromCharCode(65 + shifted);
+            });
+        }
+
+        function renderStage1Cipher(container, data) {
+            s1PreviewShift = 0;
+            const encodedWord = caesarShiftText(data.answer, data.shift);
+
+            container.innerHTML = `
+                <div class="bg-[#FFF8F6] border border-rose-100 rounded-2xl p-5 text-center space-y-4">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-widest text-[#8A4A60] block mb-1">Intercepted Ciphertext</span>
+                        <div class="font-mono-code text-2xl sm:text-3xl font-bold tracking-[0.25em] text-[#B03048] bg-white py-3 px-4 rounded-xl border border-rose-200 inline-block shadow-inner">
+                            ${encodedWord}
+                        </div>
+                    </div>
+
+                    <!-- Interactive Cipher Wheel / Shift Tester -->
+                    <div class="bg-white/90 rounded-xl p-3.5 border border-amber-200/80 max-w-md mx-auto">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-amber-800 mb-2">Interactive Decoder Dial</div>
+                        <div class="flex items-center justify-center gap-3 mb-2">
+                            <button type="button" onclick="adjustCipherDial(-1)" class="w-9 h-9 rounded-xl bg-rose-100 hover:bg-rose-200 text-[#4A192C] font-bold text-lg">−</button>
+                            <div class="px-3 py-1 rounded-lg bg-amber-50 border border-amber-200 font-mono-code text-xs font-bold text-amber-900">
+                                Shift: <span id="s1-dial-val">0</span>
+                            </div>
+                            <button type="button" onclick="adjustCipherDial(1)" class="w-9 h-9 rounded-xl bg-rose-100 hover:bg-rose-200 text-[#4A192C] font-bold text-lg">+</button>
+                        </div>
+                        <div class="text-xs text-[#6E354B]">
+                            Decoded Preview: <span id="s1-preview-word" class="font-mono-code font-bold tracking-widest text-[#4A192C]">${encodedWord}</span>
+                        </div>
+                    </div>
+
+                    <form onsubmit="checkStage1(event)" class="flex flex-col sm:flex-row gap-2.5 max-w-md mx-auto pt-1">
+                        <input type="text" id="s1-input" autocomplete="off" placeholder="Enter decoded word..." class="flex-grow px-4 py-3 rounded-xl bg-white border-2 border-rose-200 focus:border-[#D94E67] outline-none text-center font-mono-code uppercase tracking-wider text-base">
+                        <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-[#D94E67] to-[#B03048] text-white font-semibold text-sm shadow-md">
+                            Decode 🔓
+                        </button>
+                    </form>
+                </div>
+            `;
+        }
+
+        function adjustCipherDial(delta) {
+            s1PreviewShift = (s1PreviewShift + delta + 26) % 26;
+            const displayShift = s1PreviewShift > 13 ? s1PreviewShift - 26 : s1PreviewShift;
+            document.getElementById('s1-dial-val').textContent = displayShift > 0 ? `+${displayShift}` : displayShift;
+
+            const encodedWord = caesarShiftText(gameConfig.stage1.answer, gameConfig.stage1.shift);
+            const preview = caesarShiftText(encodedWord, s1PreviewShift);
+            document.getElementById('s1-preview-word').textContent = preview;
+        }
+
+        function checkStage1(e) {
+            e.preventDefault();
+            const val = document.getElementById('s1-input').value.trim().toUpperCase();
+            if (val === gameConfig.stage1.answer.trim().toUpperCase()) {
+                completeCurrentStage(`M`);
+            } else {
+                playChime('wrong');
+                showFeedback("thabet w aawed jareb", "ghalet");
+                triggerShake(document.getElementById('s1-input'));
+            }
+        }
+
+        /* ------------------------------------------------------------------
+           STAGE 2: 4-DIGIT COMBINATION SAFE
+        ------------------------------------------------------------------ */
+        function renderStage2Safe(container, data) {
+            s2Digits = [0, 0, 0, 0];
+            container.innerHTML = `
+                <div class="bg-[#FFF8F6] border border-rose-100 rounded-2xl p-6 text-center space-y-5">
+                    <div class="inline-flex items-center gap-3 sm:gap-4 bg-[#4A192C] p-4 sm:p-5 rounded-2xl shadow-xl border-2 border-[#D4AF37]">
+                        ${[0, 1, 2, 3].map(idx => `
+                            <div class="flex flex-col items-center gap-1.5">
+                                <button type="button" onclick="stepSafeDigit(${idx}, 1)" class="w-11 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-amber-200 font-bold text-sm transition">▲</button>
+                                <div id="safe-digit-${idx}" class="w-12 h-14 sm:w-14 sm:h-16 rounded-xl bg-white text-[#4A192C] font-mono-code text-2xl sm:text-3xl font-bold flex items-center justify-center shadow-inner border-2 border-amber-300">
+                                    0
+                                </div>
+                                <button type="button" onclick="stepSafeDigit(${idx}, -1)" class="w-11 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-amber-200 font-bold text-sm transition">▼</button>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div>
+                        <button type="button" onclick="checkStage2Safe()" class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#B5891E] hover:from-[#C59B27] hover:to-[#9E7514] text-white font-bold text-base shadow-md transition">
+                            🔐 Unlock Safe
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function stepSafeDigit(index, delta) {
+            s2Digits[index] = (s2Digits[index] + delta + 10) % 10;
+            document.getElementById(`safe-digit-${index}`).textContent = s2Digits[index];
+            playNote(CHIME_NOTES[index]);
+        }
+
+        function checkStage2Safe() {
+            const entered = s2Digits.join('');
+            if (entered === gameConfig.stage2.code) {
+                completeCurrentStage(`O`);
+            } else {
+                playChime('wrong');
+                showFeedback("met2akda ? aawed", "wrong");
+            }
+        }
+
+        /* ------------------------------------------------------------------
+           STAGE 3: ULTRAVIOLET FLASHLIGHT REVEAL CANVAS
+        ------------------------------------------------------------------ */
+        function renderStage3UV(container, data) {
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <div class="relative rounded-2xl overflow-hidden border-2 border-[#4A192C] shadow-inner select-none touch-none" style="height: 190px; background: #1A0B14;">
+                        <canvas id="uv-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+                        <div class="absolute bottom-2 right-3 text-[10px] uppercase tracking-widest text-rose-200/70 pointer-events-none">
+                            🔦 Move finger / cursor to shine UV light
+                        </div>
+                    </div>
+
+                    <form onsubmit="checkStage3UV(event)" class="flex flex-col sm:flex-row gap-2.5 max-w-md mx-auto">
+                        <input type="text" id="s3-input" autocomplete="off" placeholder="Type the hidden glowing word..." class="flex-grow px-4 py-3 rounded-xl bg-white border-2 border-rose-200 focus:border-[#D94E67] outline-none text-center font-mono-code uppercase tracking-wider text-base">
+                        <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-[#D94E67] to-[#B03048] text-white font-semibold text-sm shadow-md">
+                            Confirm ✨
+                        </button>
+                    </form>
+                </div>
+            `;
+
+            setTimeout(() => initUVCanvas(data.secret.toUpperCase()), 30);
+        }
+
+        function initUVCanvas(secretWord) {
+            const canvas = document.getElementById('uv-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = rect.width || 500;
+            canvas.height = rect.height || 190;
+
+            let pointer = { x: canvas.width / 2, y: canvas.height / 2, active: true };
+
+            const stars = Array.from({ length: 28 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                r: 1 + Math.random() * 1.5
+            }));
+
+            function draw() {
+                if (!document.getElementById('uv-canvas')) return;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = '#190A14';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.fillStyle = 'rgba(255, 220, 235, 0.35)';
+                stars.forEach(s => {
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(pointer.x, pointer.y, 58, 0, Math.PI * 2);
+                ctx.clip();
+
+                const grad = ctx.createRadialGradient(pointer.x, pointer.y, 5, pointer.x, pointer.y, 58);
+                grad.addColorStop(0, 'rgba(217, 78, 103, 0.45)');
+                grad.addColorStop(0.7, 'rgba(138, 43, 226, 0.25)');
+                grad.addColorStop(1, 'rgba(25, 10, 20, 0)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                ctx.font = 'bold 30px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowColor = '#FF8FA3';
+                ctx.shadowBlur = 14;
+                ctx.fillStyle = '#FFF0F5';
+                ctx.fillText(secretWord.split('').join(' '), canvas.width / 2, canvas.height / 2);
+
+                ctx.restore();
+
+                ctx.strokeStyle = 'rgba(244, 194, 204, 0.45)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(pointer.x, pointer.y, 58, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            function updatePos(clientX, clientY) {
+                const r = canvas.getBoundingClientRect();
+                pointer.x = clientX - r.left;
+                pointer.y = clientY - r.top;
+                draw();
+            }
+
+            canvas.addEventListener('mousemove', e => updatePos(e.clientX, e.clientY));
+            canvas.addEventListener('touchmove', e => {
+                e.preventDefault();
+                if (e.touches[0]) updatePos(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: false });
+            canvas.addEventListener('touchstart', e => {
+                if (e.touches[0]) updatePos(e.touches[0].clientX, e.touches[0].clientY);
+            }, { passive: true });
+
+            draw();
+        }
+
+        function checkStage3UV(e) {
+            e.preventDefault();
+            const val = document.getElementById('s3-input').value.trim().toUpperCase();
+            if (val === gameConfig.stage3.secret.trim().toUpperCase()) {
+                completeCurrentStage(`R`);
+            } else {
+                playChime('wrong');
+                showFeedback("7arek el dhaw bech tra lkelma ", "wrong");
+                triggerShake(document.getElementById('s3-input'));
+            }
+        }
+
+        /* ------------------------------------------------------------------
+           STAGE 4: SIMON-SAYS ROMANTIC CHIME MELODY (3 RHYTHMS: 4, 5, 7)
+        ------------------------------------------------------------------ */
+        function getStage4Rhythms() {
+            const cfg = gameConfig.stage4 || {};
+            if (Array.isArray(cfg.rhythms) && cfg.rhythms.length === 3) {
+                return cfg.rhythms;
+            }
+            return [
+                [0, 2, 1, 3],
+                [2, 3, 0, 1, 2],
+                [0, 3, 1, 2, 3, 0, 1]
+            ];
+        }
+
+        function clearStage4Timers() {
+            s4SequenceTimers.forEach(id => clearTimeout(id));
+            s4SequenceTimers = [];
+            s4IsPlaying = false;
+        }
+
+        function renderStage4Melody(container, data) {
+            clearStage4Timers();
+            s4PlayerInput = [];
+            s4RhythmIndex = 0;
+
+            const rhythms = getStage4Rhythms();
+            const activeSeq = rhythms[s4RhythmIndex];
+
+            const pads = [
+                { id: 0, label: "AZYEN", emoji: "🌹", bg: "from-rose-400 to-rose-600" },
+                { id: 1, label: "HAJA", emoji: "✨", bg: "from-amber-400 to-amber-600" },
+                { id: 2, label: "FI", emoji: "💖", bg: "from-pink-400 to-pink-600" },
+                { id: 3, label: "DENYA", emoji: "🌸", bg: "from-purple-400 to-purple-600" }
+            ];
+
+            container.innerHTML = `
+                <div class="bg-[#FFF8F6] border border-rose-100 rounded-2xl p-5 text-center space-y-4">
+                    <div class="flex flex-wrap justify-center items-center gap-2 text-xs font-bold">
+                        <span id="s4-rhythm-badge-0" class="px-3 py-1 rounded-full bg-[#D94E67] text-white">Rhythm 1 • 4 Pads</span>
+                        <span id="s4-rhythm-badge-1" class="px-3 py-1 rounded-full bg-rose-100 text-[#8A4A60]">Rhythm 2 • 5 Pads</span>
+                        <span id="s4-rhythm-badge-2" class="px-3 py-1 rounded-full bg-rose-100 text-[#8A4A60]">Rhythm 3 (Hard) • 7 Pads</span>
+                    </div>
+
+                    <div class="flex justify-center items-center gap-3">
+                        <button type="button" id="s4-play-btn" onclick="playMelodySequence()" class="px-5 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs border border-amber-300 transition flex items-center gap-1.5">
+                            <span>🎵 Play / Replay Rhythm</span>
+                        </button>
+                        <span id="s4-status" class="text-xs font-semibold text-[#8A4A60]">Press Play to listen!</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3.5 max-w-xs mx-auto pt-1">
+                        ${pads.map(p => `
+                            <button
+                                type="button"
+                                id="chime-pad-${p.id}"
+                                onclick="handleChimePadTap(${p.id})"
+                                class="chime-pad h-24 rounded-2xl bg-gradient-to-br ${p.bg} text-white font-bold shadow-md flex flex-col items-center justify-center gap-1 active:scale-95"
+                            >
+                                <span class="text-2xl">${p.emoji}</span>
+                                <span class="text-xs tracking-wider uppercase">${p.label}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div class="text-xs text-[#8A4A60]">
+                        Notes matched: <span id="s4-progress" class="font-bold text-[#B03048]">0 / ${activeSeq.length}</span>
+                    </div>
+                </div>
+            `;
+
+            updateStage4Badges();
+            const startTimer = setTimeout(() => playMelodySequence(), 500);
+            s4SequenceTimers.push(startTimer);
+        }
+
+        function updateStage4Badges() {
+            const rhythms = getStage4Rhythms();
+            for (let i = 0; i < rhythms.length; i++) {
+                const badge = document.getElementById(`s4-rhythm-badge-${i}`);
+                if (!badge) continue;
+                if (i < s4RhythmIndex) {
+                    badge.className = "px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300";
+                } else if (i === s4RhythmIndex) {
+                    badge.className = "px-3 py-1 rounded-full bg-[#D94E67] text-white shadow-sm";
+                } else {
+                    badge.className = "px-3 py-1 rounded-full bg-rose-100 text-[#8A4A60]";
+                }
+            }
+        }
+
+        function lightPad(padId) {
+            const el = document.getElementById(`chime-pad-${padId}`);
+            if (!el) return;
+            el.classList.add('lit');
+            playNote(CHIME_NOTES[padId]);
+            const offTimer = setTimeout(() => el.classList.remove('lit'), 320);
+            s4SequenceTimers.push(offTimer);
+        }
+
+        function playMelodySequence() {
+            clearStage4Timers();
+            const rhythms = getStage4Rhythms();
+            const seq = rhythms[s4RhythmIndex];
+            s4IsPlaying = true;
+            s4PlayerInput = [];
+            updateStage4Badges();
+
+            const progEl = document.getElementById('s4-progress');
+            const statusEl = document.getElementById('s4-status');
+            if (progEl) progEl.textContent = `0 / ${seq.length}`;
+            if (statusEl) statusEl.textContent = `Listening to Rhythm ${s4RhythmIndex + 1} (${seq.length} notes)...`;
+
+            const stepDelay = s4RhythmIndex === 2 ? 440 : 540;
+
+            seq.forEach((padId, idx) => {
+                const t = setTimeout(() => {
+                    lightPad(padId);
+                    if (idx === seq.length - 1) {
+                        const doneTimer = setTimeout(() => {
+                            s4IsPlaying = false;
+                            const st = document.getElementById('s4-status');
+                            if (st) st.textContent = `Your turn! Repeat the ${seq.length} notes.`;
+                        }, 420);
+                        s4SequenceTimers.push(doneTimer);
+                    }
+                }, idx * stepDelay);
+                s4SequenceTimers.push(t);
+            });
+        }
+
+        function handleChimePadTap(padId) {
+            if (s4IsPlaying) return;
+            const rhythms = getStage4Rhythms();
+            const seq = rhythms[s4RhythmIndex];
+            lightPad(padId);
+
+            s4PlayerInput.push(padId);
+            const currentStep = s4PlayerInput.length - 1;
+
+            if (s4PlayerInput[currentStep] !== seq[currentStep]) {
+                s4PlayerInput = [];
+                document.getElementById('s4-progress').textContent = `0 / ${seq.length}`;
+                playChime('wrong');
+                showFeedback(`Oops! enzel 'Play / Replay Rhythm' essma3 w aawed`, "wrong");
+                return;
+            }
+
+            document.getElementById('s4-progress').textContent = `${s4PlayerInput.length} / ${seq.length}`;
+
+            if (s4PlayerInput.length === seq.length) {
+                if (s4RhythmIndex < rhythms.length - 1) {
+                    s4RhythmIndex++;
+                    s4PlayerInput = [];
+                    const nextSeq = rhythms[s4RhythmIndex];
+                    playChime('correct');
+                    showFeedback(`bravo , wassel <333`, "correct");
+                    updateStage4Badges();
+                    document.getElementById('s4-progress').textContent = `0 / ${nextSeq.length}`;
+                    const nextTimer = setTimeout(() => playMelodySequence(), 950);
+                    s4SequenceTimers.push(nextTimer);
+                } else {
+                    completeCurrentStage("V");
+                }
+            }
+        }
+
+        /* ------------------------------------------------------------------
+           STAGE 5: INTERACTIVE PLAYING CARDS
+        ------------------------------------------------------------------ */
+        function renderStage5Logic(container, data) {
+            const cardMeta = [
+                { rank: "A", suit: "♥", isRed: true },
+                { rank: "K", suit: "♦", isRed: true },
+                { rank: "Q", suit: "♠", isRed: false }
+            ];
+
+            container.innerHTML = `
+                <div class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                        ${data.cards.map((clueText, idx) => {
+                            const meta = cardMeta[idx % cardMeta.length];
+                            const colorClass = meta.isRed ? "text-[#B03048]" : "text-[#4A192C]";
+                            return `
+                            <div onclick="this.classList.toggle('flipped')" class="perspective-1000 h-44 cursor-pointer select-none">
+                                <div class="flip-inner w-full h-full">
+                                    <div class="flip-front playing-card-back absolute inset-0 rounded-2xl p-2 flex flex-col justify-between">
+                                        <div class="w-full h-full rounded-xl border border-[#D4AF37]/60 p-2.5 flex flex-col justify-between">
+                                            <div class="flex justify-between items-center text-xs font-serif-romantic font-bold ${colorClass}">
+                                                <span>${meta.rank}${meta.suit}</span>
+                                                <span>${meta.suit}</span>
+                                            </div>
+                                            <div class="flex flex-col items-center justify-center text-center">
+                                                <span class="text-2xl ${colorClass} leading-none mb-1">${meta.suit}</span>
+                                                <span class="font-serif-romantic font-bold text-xs text-[#4A192C]">Card ${idx + 1}</span>
+                                                <span class="text-[9px] uppercase tracking-widest text-[#8A4A60] mt-0.5">Tap to Flip</span>
+                                            </div>
+                                            <div class="flex justify-between items-center text-xs font-serif-romantic font-bold ${colorClass} rotate-180">
+                                                <span>${meta.rank}${meta.suit}</span>
+                                                <span>${meta.suit}</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flip-back playing-card-face absolute inset-0 rounded-2xl p-2 flex flex-col justify-between ${colorClass}">
+                                        <div class="flex justify-between items-center text-xs font-serif-romantic font-bold px-1">
+                                            <span>${meta.rank}${meta.suit}</span>
+                                            <span class="text-[10px] uppercase tracking-widest text-[#B5891E] font-sans">Clue ${idx + 1}</span>
+                                        </div>
+                                        <div class="px-2 text-center text-xs font-medium leading-snug text-[#4A192C]">
+                                            ${clueText}
+                                        </div>
+                                        <div class="flex justify-between items-center text-xs font-serif-romantic font-bold px-1 rotate-180">
+                                            <span>${meta.rank}${meta.suit}</span>
+                                            <span>${meta.suit}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        }).join('')}
+                    </div>
+
+                    <form onsubmit="checkStage5Logic(event)" class="flex flex-col sm:flex-row gap-2.5 max-w-md mx-auto pt-1">
+                        <input type="text" id="s5-input" autocomplete="off" placeholder="What is the answer?" class="flex-grow px-4 py-3 rounded-xl bg-white border-2 border-rose-200 focus:border-[#D94E67] outline-none text-center text-base">
+                        <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-[#D94E67] to-[#B03048] text-white font-semibold text-sm shadow-md">
+                            Solve 🃏
+                        </button>
+                    </form>
+                </div>
+            `;
+        }
+
+        function checkStage5Logic(e) {
+            e.preventDefault();
+            const guess = document.getElementById('s5-input').value.trim().toLowerCase().replace(/[.,!?]/g, "");
+            const valid = gameConfig.stage5.answers.some(ans => {
+                const clean = ans.trim().toLowerCase();
+                return guess === clean || (clean.length >= 3 && guess.includes(clean));
+            });
+
+            if (valid) {
+                completeCurrentStage("E");
+            } else {
+                playChime('wrong');
+                showFeedback("zid khamem rouhi , l ijeba sehla ", "wrong");
+                triggerShake(document.getElementById('s5-input'));
+            }
+        }
+
+        /* ------------------------------------------------------------------
+           STAGE 6: CONSTELLATION STAR-CONNECT PATTERN
+        ------------------------------------------------------------------ */
+        const HEART_STARS = [
+            { id: 1,  x: 135, y: 105 },
+            { id: 2,  x: 75,  y: 58  },
+            { id: 3,  x: 155, y: 28  },
+            { id: 4,  x: 212, y: 82  },
+            { id: 5,  x: 295, y: 38  },
+            { id: 6,  x: 325, y: 82  },
+            { id: 7,  x: 100, y: 148 },
+            { id: 8,  x: 375, y: 112 },
+            { id: 9,  x: 125, y: 275 },
+            { id: 10, x: 370, y: 195 },
+            { id: 11, x: 115, y: 192 },
+            { id: 12, x: 315, y: 260 },
+            { id: 13, x: 250, y: 190 }
+        ];
+
+        function renderStage6Stars(container, data) {
+            s6SelectedStars = [];
+            container.innerHTML = `
+                <div class="space-y-3 text-center">
+                    <div class="relative rounded-2xl overflow-hidden border-2 border-[#D4AF37]/60 shadow-lg mx-auto max-w-lg" style="background: radial-gradient(circle at center, #2D1122 0%, #14070F 100%);">
+                        <svg id="star-svg" viewBox="0 0 500 300" class="w-full h-auto block select-none">
+                            <g id="star-lines"></g>
+                            <circle cx="50" cy="40" r="1.5" fill="#FCE7EB" opacity="0.5"/>
+                            <circle cx="450" cy="55" r="2" fill="#FCE7EB" opacity="0.6"/>
+                            <circle cx="80" cy="240" r="1.5" fill="#FCE7EB" opacity="0.4"/>
+                            <circle cx="420" cy="235" r="1.5" fill="#FCE7EB" opacity="0.5"/>
+                            <circle cx="250" cy="18" r="1.5" fill="#D4AF37" opacity="0.7"/>
+                            ${HEART_STARS.map(s => `
+                                <g onclick="handleStarClick(${s.id})" class="cursor-pointer group">
+                                    <circle cx="${s.x}" cy="${s.y}" r="18" fill="transparent" />
+                                    <circle id="star-halo-${s.id}" cx="${s.x}" cy="${s.y}" r="10" fill="rgba(212, 175, 55, 0.18)" />
+                                    <circle id="star-core-${s.id}" cx="${s.x}" cy="${s.y}" r="5.5" fill="#FFF8F6" stroke="#D4AF37" stroke-width="2" />
+                                    <text x="${s.x}" y="${s.y - 11}" text-anchor="middle" fill="#F3E5AB" font-size="10.5" font-weight="bold" font-family="JetBrains Mono">${s.id}</text>
+                                </g>
+                            `).join('')}
+                        </svg>
+                    </div>
+                    <div class="flex justify-center items-center gap-4 text-xs text-[#8A4A60]">
+                        <span>Connected: <strong id="s6-count" class="text-[#B03048]">0 / 13</strong></span>
+                        <button type="button" onclick="resetStarPattern()" class="underline hover:text-[#4A192C]">Reset Stars ↺</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function resetStarPattern() {
+            s6SelectedStars = [];
+            document.getElementById('star-lines').innerHTML = '';
+            document.getElementById('s6-count').textContent = '0 / 13';
+            HEART_STARS.forEach(s => {
+                const core = document.getElementById(`star-core-${s.id}`);
+                if (core) core.setAttribute('fill', '#FFF8F6');
+            });
+        }
+
+        function handleStarClick(starId) {
+            const expectedNext = s6SelectedStars.length + 1;
+            if (starId !== expectedNext) {
+                playChime('wrong');
+                showFeedback(`enzel 3le el nejma nourou we7d w taba3 betartib (1 → 2 → 3 ... → 13)! ✨`, "wrong");
+                resetStarPattern();
+                return;
+            }
+
+            playNote(CHIME_NOTES[(starId - 1) % CHIME_NOTES.length]);
+            s6SelectedStars.push(starId);
+            document.getElementById(`star-core-${starId}`).setAttribute('fill', '#D4AF37');
+            document.getElementById('s6-count').textContent = `${s6SelectedStars.length} / 13`;
+
+            const linesGroup = document.getElementById('star-lines');
+            if (s6SelectedStars.length > 1) {
+                const prev = HEART_STARS[s6SelectedStars.length - 2];
+                const curr = HEART_STARS[s6SelectedStars.length - 1];
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', prev.x);
+                line.setAttribute('y1', prev.y);
+                line.setAttribute('x2', curr.x);
+                line.setAttribute('y2', curr.y);
+                line.setAttribute('stroke', '#D4AF37');
+                line.setAttribute('stroke-width', '3');
+                line.setAttribute('stroke-linecap', 'round');
+                linesGroup.appendChild(line);
+            }
+
+            if (s6SelectedStars.length === 13) {
+                completeCurrentStage("<");
+            }
+        }
+
+        /* ------------------------------------------------------------------
+           STAGE 7: ROMANTIC MEMORY MATCHING CARD GAME (6 PAIRS / 12 CARDS)
+        ------------------------------------------------------------------ */
+        function renderStage7Matching(container, data) {
+            // Replace the `image` URLs/paths below with your own 6 pictures!
+            const pairImages = [
+                { id: "pair-1", image: "img1.jpg", label: "Photo 1" },
+                { id: "pair-2", image: "img2.jpg", label: "Photo 2" },
+                { id: "pair-3", image: "img3.jpg", label: "Photo 3" },
+                { id: "pair-4", image: "img4.jpg", label: "Photo 4" },
+                { id: "pair-5", image: "img5.jpg", label: "Photo 5" },
+                { id: "pair-6", image: "img6.jpg", label: "Photo 6" }
+            ];
+
+            // Build 12 cards (6 pairs) and shuffle with Fisher-Yates
+            const deck = [...pairImages, ...pairImages].map((item, i) => ({
+                uid: i,
+                pairId: item.id,
+                image: item.image,
+                label: item.label,
+                matched: false
+            }));
+
+            for (let i = deck.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [deck[i], deck[j]] = [deck[j], deck[i]];
+            }
+
+            s7Cards = deck;
+            s7FlippedIndices = [];
+            s7MatchedPairs = 0;
+            s7Moves = 0;
+            s7LockBoard = false;
+
+            container.innerHTML = `
+                <div class="bg-[#FFF8F6] border border-rose-100 rounded-2xl p-4 sm:p-5 space-y-4">
+                    <div class="flex justify-between items-center text-xs font-semibold text-[#8A4A60] px-1">
+                        <span>Pairs Matched: <strong id="s7-pairs-count" class="text-[#B03048]">0 / 6</strong></span>
+                        <span>Moves: <strong id="s7-moves-count" class="text-[#4A192C]">0</strong></span>
+                    </div>
+
+                    <div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 sm:gap-3 max-w-lg mx-auto">
+                        ${s7Cards.map((card, idx) => `
+                            <div
+                                id="match-card-${idx}"
+                                onclick="handleMatchCardTap(${idx})"
+                                class="perspective-1000 h-28 sm:h-32 cursor-pointer select-none"
+                            >
+                                <div class="flip-inner w-full h-full">
+                                    <!-- Card Back -->
+                                    <div class="flip-front playing-card-back absolute inset-0 rounded-2xl p-1.5 flex items-center justify-center">
+                                        <div class="w-full h-full rounded-xl border border-[#D4AF37]/60 flex flex-col items-center justify-center">
+                                            <span class="text-xl text-[#B03048] leading-none">♥</span>
+                                            <span class="text-[8px] uppercase tracking-widest text-[#8A4A60] mt-1 font-bold">Flip</span>
+                                        </div>
+                                    </div>
+                                    <!-- Card Face with Picture -->
+                                    <div class="flip-back playing-card-face absolute inset-0 rounded-2xl p-1.5 overflow-hidden flex items-center justify-center">
+                                        <img
+                                            src="${card.image}"
+                                            alt="${card.label}"
+                                            class="w-full h-full object-cover rounded-xl pointer-events-none"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function handleMatchCardTap(idx) {
+            if (s7LockBoard) return;
+            const card = s7Cards[idx];
+            if (!card || card.matched || s7FlippedIndices.includes(idx)) return;
+
+            const cardEl = document.getElementById(`match-card-${idx}`);
+            if (!cardEl) return;
+
+            cardEl.classList.add('flipped');
+            playNote(CHIME_NOTES[idx % CHIME_NOTES.length]);
+            s7FlippedIndices.push(idx);
+
+            if (s7FlippedIndices.length === 2) {
+                s7LockBoard = true;
+                s7Moves++;
+                const movesEl = document.getElementById('s7-moves-count');
+                if (movesEl) movesEl.textContent = s7Moves;
+
+                const [firstIdx, secondIdx] = s7FlippedIndices;
+                const firstCard = s7Cards[firstIdx];
+                const secondCard = s7Cards[secondIdx];
+
+                if (firstCard.pairId === secondCard.pairId) {
+                    firstCard.matched = true;
+                    secondCard.matched = true;
+                    s7MatchedPairs++;
+
+                    const pairsEl = document.getElementById('s7-pairs-count');
+                    if (pairsEl) pairsEl.textContent = `${s7MatchedPairs} / 6`;
+
+                    const firstEl = document.getElementById(`match-card-${firstIdx}`);
+                    const secondEl = document.getElementById(`match-card-${secondIdx}`);
+                    if (firstEl) firstEl.classList.add('matched-card');
+                    if (secondEl) secondEl.classList.add('matched-card');
+
+                    s7FlippedIndices = [];
+                    s7LockBoard = false;
+
+                    if (s7MatchedPairs === 6) {
+                        completeCurrentStage("3");
+                    } else {
+                        playChime('correct');
+                    }
+                } else {
+                    setTimeout(() => {
+                        const firstEl = document.getElementById(`match-card-${firstIdx}`);
+                        const secondEl = document.getElementById(`match-card-${secondIdx}`);
+                        if (firstEl) firstEl.classList.remove('flipped');
+                        if (secondEl) secondEl.classList.remove('flipped');
+                        s7FlippedIndices = [];
+                        s7LockBoard = false;
+                    }, 750);
+                }
+            }
+        }
+
+        /* ------------------------------------------------------------------
+           STAGE 8: THE FINAL MASTER VAULT (META-PUZZLE)
+        ------------------------------------------------------------------ */
+        function renderStage8Vault(container, data) {
+            const tokensDisplay = gameConfig.vaultTokens.map((t, i) => `
+                <div class="px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 font-mono-code font-bold text-base shadow-sm">
+                    <span class="block text-[9px] text-amber-700 font-sans uppercase">Key ${i + 1}</span>
+                    ${t}
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="voucher-border rounded-2xl p-6 text-center space-y-5 shadow-md">
+                    <div class="text-xs font-bold uppercase tracking-widest text-[#B5891E]">Your 7 Collected Vault Keys</div>
+                    <div class="flex flex-wrap justify-center gap-2">
+                        ${tokensDisplay}
+                    </div>
+
+                    <form onsubmit="checkStage8Vault(event)" class="max-w-sm mx-auto space-y-3">
+                        <input
+                            type="text"
+                            id="s8-input"
+                            autocomplete="off"
+                            placeholder="Combine all 7 keys here..."
+                            class="w-full px-4 py-3.5 rounded-xl bg-white border-2 border-amber-300 focus:border-[#D4AF37] outline-none text-center font-mono-code text-xl font-bold uppercase tracking-[0.25em] text-[#4A192C]"
+                        >
+                        <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#B5891E] hover:from-[#C59B27] hover:to-[#9E7514] text-white font-bold text-base shadow-lg transition">
+                            OKAY
+                        </button>
+                    </form>
+                </div>
+            `;
+        }
+
+        function checkStage8Vault(e) {
+            e.preventDefault();
+            const guess = document.getElementById('s8-input').value.replace(/\s+/g, '').toUpperCase();
+            const target = gameConfig.vaultTokens.join('').replace(/\s+/g, '').toUpperCase();
+
+            if (guess === target) {
+                playChime('correct');
+                setTimeout(() => triggerGrandFinale(), 400);
+            } else {
+                playChime('wrong');
+                showFeedback(`Enter all 7 keys together in order (${gameConfig.vaultTokens.join('')})! 👑`, "wrong");
+                triggerShake(document.getElementById('s8-input'));
+            }
+        }
+
+        /* ------------------------------------------------------------------
+           FEEDBACK & GRAND FINALE
+        ------------------------------------------------------------------ */
+        function showFeedback(text, type) {
+            const fb = document.getElementById('feedback-message');
+            fb.textContent = text;
+            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+
+            if (type === 'correct') {
+                fb.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
+            } else {
+                fb.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
+            }
+        }
+
+        function triggerShake(element) {
+            if (!element) return;
+            element.classList.remove('animate-shake');
+            void element.offsetWidth;
+            element.classList.add('animate-shake');
+        }
+
+        function triggerGrandFinale() {
+            hideAllScreens();
+            document.getElementById('screen-win').classList.remove('hidden');
+            updateHeaderNavPills('win');
+            document.getElementById('claimed-stamp').classList.add('hidden');
+            document.getElementById('claim-btn').classList.remove('hidden');
+
+            playChime('win');
+
+            if (typeof confetti === 'function') {
+                const duration = 2800;
+                const end = Date.now() + duration;
+
+                (function frame() {
+                    confetti({
+                        particleCount: 5,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 },
+                        colors: ['#D94E67', '#D4AF37', '#FF8FA3', '#FFF0F3']
+                    });
+                    confetti({
+                        particleCount: 5,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 },
+                        colors: ['#D94E67', '#D4AF37', '#FF8FA3', '#FFF0F3']
+                    });
+
+                    if (Date.now() < end) {
+                        requestAnimationFrame(frame);
+                    }
+                }());
+            }
+        }
+
+        function claimPrize() {
+            playChime('correct');
+            document.getElementById('claimed-stamp').classList.remove('hidden');
+            const btn = document.getElementById('claim-btn');
+            btn.innerHTML = '<span>🎉 Screenshot & Send to Me!</span>';
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 75,
+                    spread: 85,
+                    origin: { y: 0.6 },
+                    colors: ['#D4AF37', '#F3E5AB', '#D94E67']
+                });
+            }
+        }
+
+    </script>
+</body>
+</html>
